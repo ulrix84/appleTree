@@ -4,4 +4,16 @@ bootstrap: false
 modules:
     enabled:
         - Yii2:
-            part: fixtures
+            part: [orm, email, fixtures]
+        - Asserts
+        - Db:
+              #dsn: 'sqlite::memory:' # Use an in-memory database for speed
+              # OR use a file-based database:
+              dsn: 'mysql:host=127.0.0.1;dbname=apples_test'
+              user: 'root'
+              password: 'root'
+              dump: tests/_data/dump.sql # Optional: path to your schema/data dump
+              populate: true
+              cleanup: true
+              reconnect: false
+              //transaction: false

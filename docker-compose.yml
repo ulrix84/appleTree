@@ -53,7 +53,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
-    env_file: ./docker/php/default.env
+    #env_file: ./docker/php/default.env
     links:
       - mariadb-apples
 volumes:

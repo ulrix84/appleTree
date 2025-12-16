@@ -5,3 +5,13 @@ modules:
         - Yii2:
             part: [orm, email, fixtures]
         - Asserts
+        - Db:
+              dsn: 'sqlite::memory:' # Use an in-memory database for speed
+              # OR use a file-based database:
+              # dsn: 'sqlite:tests/_data/test.sqlite'
+              user: ''
+              password: ''
+              dump: tests/_data/dump.sql # Optional: path to your schema/data dump
+              populate: true
+              cleanup: true
+              reconnect: false

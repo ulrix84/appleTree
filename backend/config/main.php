@@ -12,6 +12,14 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [],
+    'container' => [
+        /*'definitions' => [
+            \common\components\repository\AppleRepository::class => \common\components\repository\impl\AppleRepositoryImpl::class,
+        ],*/
+         'singletons' => [
+             \common\components\repository\AppleRepository::class => \common\components\repository\impl\AppleRepositoryImpl::class,
+         ],
+    ],
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
@@ -37,14 +45,14 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
-        /*
+
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
             ],
         ],
-        */
+
     ],
     'params' => $params,
 ];
