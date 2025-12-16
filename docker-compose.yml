@@ -1,0 +1,60 @@
+#version: '3.9'
+# Перечислим сервисы
+services:
+  nginx:
+    # Пропишем какой образ мы хотим использовать
+    image: nginx:latest
+    # Назовем свой контейнер по красивому
+    container_name: apple_nginx
+    # Проброс портов
+    ports:
+      - "80:80"
+      - "81:81"
+      - "443:443"
+    # Проброс папок
+    volumes:
+      - ./docker/nginx:/etc/nginx/conf.d
+      - ./:/var/www/
+      - ./docker/nginx/logs:/var/log/nginx/
+      - ./docker/nginx/html:/usr/share/nginx/html/
+    # Укажем зависимости
+    links:
+      - php
+
+  mariadb-apples:
+    image: mariadb:latest
+    container_name: mariadb-apples
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: apples # Optional: creates a specific database on startup
+      MARIADB_USER: apples # Optional: creates a user with access to the database
+      MARIADB_PASSWORD: secret # Optional: sets the password for the new user
+      MARIADB_ROOT_HOST: '%'
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+
+  php:
+    # Билдим с помощью dockerfile указав директорию где он лежит
+    build:
+      dockerfile: ./docker/php/Dockerfile
+      args:
+        user: grey # your username on your machine, you can get it by running echo $USER
+        uid: 1000 # your uid which you can get by running id -u
+      context: .
+
+    container_name: apple-fpm
+
+    volumes:
+      - ./:/var/www
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    env_file: ./docker/php/default.env
+    links:
+      - mariadb-apples
+volumes:
+  mariadb_data:
