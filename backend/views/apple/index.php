@@ -25,34 +25,20 @@ $this->title = 'My Yii Application';
     <div class="body-content">
 
 
-
+        <?php Pjax::begin([
+            'id' => 'apples-list-pjax-container',
+            'timeout' => 5000,
+            'enablePushState' => false
+        ]); ?>
 
                 <?= ListView::widget([
+                     'id' => 'apples-list',
                     'dataProvider' => $dataProvider,
                     'itemView' => '_table_item', // The name of the partial view file
                     'summary' => '',
-                    /*'columns' => [
-                        'id',
-                        'color',
-                        'created_at:datetime',
-                        'fallen_at:datetime',
-                        'status',
-                        //'annotation_img',
 
-                        ['class' => 'yii\grid\ActionColumn',
-                            'template' => '{fall}{eat}{drop}',
-                            'buttons'=>[
-                                    'fall'=>function ($url, $model, $key) {
-                                        return $model->status === 'created' ? Html::a('Упасть', $url) : '';
-                                    },
-                                    'eat'=>function ($url, $model, $key) {
-                                        return $model->status === 'fallen' ? Html::a('Съесть', $url) : '';
-                                    }
-                            ]
-                        ],
-                    ],*/
                 ]); ?>
-
+        <?php Pjax::end(); ?>
 
 
     </div>

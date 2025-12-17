@@ -7,6 +7,7 @@ use common\models\Apple;
 use common\models\AppleColor;
 use common\models\AppleStatus;
 use DateTimeZone;
+use yii\db\ActiveQuery;
 use yii\db\Exception;
 use yii\web\NotFoundHttpException;
 
@@ -21,26 +22,22 @@ class AppleRepositoryImpl implements AppleRepository
     /**
      * @throws Exception
      */
-    public function save(Apple $model): Apple|array|null
-    {
-        if (!$model->save()) {
-            return $model->getErrors();
-        }
-        return $model;
 
-    }
 
     /**
      * @throws Exception
      */
-    public function generate(int $count): array
+    public function generate(int $count):void
     {
         for ($i = 0; $i < $count; $i++) {
-            $apple = new Apple();
-            $apple->save();
-            $apples[] = $apple;
+            try {
+                $apple = new Apple();
+                $apple->save();
+            }catch (Exception $exception){
+                throw new Exception($exception);
+            }
+
         }
-        return $apples;
     }
 
     public function findAll(): array
@@ -48,20 +45,18 @@ class AppleRepositoryImpl implements AppleRepository
         return Apple::find()->all();
     }
 
-    public function fall($id)
+    public function fall(int $id):void
     {
         if ($model = $this->getById($id)) {
            $model->fall();
         }
-
-
     }
 
     /**
      * @throws Exception
      * @throws NotFoundHttpException
      */
-    public function eat($id, $percent)
+    public function eat(int $id, int $percent): void
     {
         if (($model = $this->getById($id)) && $model->canEat()) {
             $model->size -= $percent / 100;
@@ -92,4 +87,22 @@ class AppleRepositoryImpl implements AppleRepository
     }
 
 
+    public function getProviderQuery(): ActiveQuery
+    {
+       $this->checkSpoiled();
+       return Apple::find();
+    }
+
+    private function checkSpoiled():void{
+
+        $expiredApples=Apple::find()->where('DATE_ADD(fallen_at, INTERVAL 5 HOUR)<=NOW()')->andWhere(['status'=>'fallen'])->all();
+        foreach ($expiredApples as $rotten){
+            $rotten->status=AppleStatus::ROTTEN->value;
+            try {
+                $rotten->save();
+            } catch (Exception $e) {
+                throw new Exception($e);
+            }
+        }
+    }
 }

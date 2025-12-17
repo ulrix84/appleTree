@@ -12,10 +12,9 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [],
+    'defaultRoute' => 'apple/index',
     'container' => [
-        /*'definitions' => [
-            \common\components\repository\AppleRepository::class => \common\components\repository\impl\AppleRepositoryImpl::class,
-        ],*/
+
          'singletons' => [
              \common\components\repository\AppleRepository::class => \common\components\repository\impl\AppleRepositoryImpl::class,
          ],
@@ -49,6 +48,7 @@ return [
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
+
             'rules' => [
             ],
         ],

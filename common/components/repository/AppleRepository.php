@@ -3,15 +3,15 @@ namespace common\components\repository;
 
 use common\models\Apple;
 use yii\base\Component;
+use yii\db\ActiveQuery;
 
 interface AppleRepository
 {
     public function getCount():int;
-    public function save(Apple $model):Apple|array|null;
-    public function generate(int $count):array;
+    public function generate(int $count):void;
     public function findAll():array;
 
-    public function fall($id);
-
-    public function eat($id, $percent);
+    public function getProviderQuery():ActiveQuery;
+    public function fall(int $id):void;
+    public function eat(int $id, int $percent):void;
 }

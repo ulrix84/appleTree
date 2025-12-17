@@ -33,6 +33,8 @@ services:
       MARIADB_ROOT_HOST: '%'
     volumes:
       - mariadb_data:/var/lib/mysql
+      - ./docker/mysql/custom.cnf:/etc/mysql/conf.d/custom.cnf
+
     ports:
       - "3306:3306"
 

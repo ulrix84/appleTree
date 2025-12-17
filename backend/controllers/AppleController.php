@@ -8,6 +8,7 @@ use common\components\repository\impl\AppleRepositoryImpl;
 
 use common\models\Apple;
 use common\models\LoginForm;
+use Random\RandomException;
 use Yii;
 use yii\data\ActiveDataProvider;
 use yii\db\Exception;
@@ -76,10 +77,10 @@ class AppleController extends Controller
      *
      * @return string
      */
-    public function actionIndex()
+    public function actionIndex(): string
     {
         $provider = new ActiveDataProvider([
-            'query' => Apple::find(),
+            'query' => $this->appleRepository->getProviderQuery(),
             'pagination' => [
                 'pageSize' => 20,
             ],
@@ -97,31 +98,64 @@ class AppleController extends Controller
     /**
      * @throws Exception
      */
-    public function actionGenerate()
+    public function actionGenerate(): Response
     {
         try {
-            $appleRepository = new AppleRepositoryImpl();
-            $appleRepository->generate(rand(3,20));
+            $this->appleRepository->generate(random_int(3,20));
 
-        }catch (Exception $e){
+        }catch (RandomException $e){
             VarDumper::dump($e,10,true);
+            die();
         }
 
         return $this->redirect('index');
 
     }
 
-    public function actionFall($id){
+    public function actionFall(int $id): string
+    {
         $this->appleRepository->fall($id);
-        return $this->redirect(['index']);
-    }
-    public function actionEat($id){
-        if(Yii::$app->request->isPost){
-            $percent = Yii::$app->request->post('percent');
-            $this->appleRepository->eat($id,$percent);
-            return $this->redirect(['index']);
+        $provider = new ActiveDataProvider([
+            'query' => $this->appleRepository->getProviderQuery(),
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+            'sort' => [
+                'defaultOrder' => [
+                    'id' => SORT_ASC,
+
+                ]
+            ],
+        ]);
+        if (Yii::$app->request->isAjax) {
+            return $this->renderAjax('index',['dataProvider' => $provider]);
         }
 
+        return $this->render('index',['dataProvider' => $provider]);
+
+    }
+    public function actionEat(int $id): string
+    {
+       $this->appleRepository->eat($id,(int)Yii::$app->request->post('percent'));
+       $provider = new ActiveDataProvider([
+            'query' => $this->appleRepository->getProviderQuery(),
+            'pagination' => [
+                'pageSize' => 20,
+            ],
+            'sort' => [
+                'defaultOrder' => [
+                    'id' => SORT_ASC,
+
+                ]
+            ],
+        ]);
+        if (Yii::$app->request->isAjax) {
+
+            return $this->renderAjax('index',['dataProvider' => $provider]);
+
+        }
+
+        return $this->render('index',['dataProvider' => $provider]);
     }
 
 
