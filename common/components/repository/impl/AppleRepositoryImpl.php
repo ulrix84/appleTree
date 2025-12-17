@@ -6,6 +6,7 @@ use common\components\repository\AppleRepository;
 use common\models\Apple;
 use common\models\AppleColor;
 use common\models\AppleStatus;
+use DateTimeZone;
 use yii\db\Exception;
 use yii\web\NotFoundHttpException;
 
@@ -50,9 +51,7 @@ class AppleRepositoryImpl implements AppleRepository
     public function fall($id)
     {
         if ($model = $this->getById($id)) {
-            $model->status = AppleStatus::FALLEN->value;
-            $model->touch('fallen_at');
-            $model->save();
+           $model->fall();
         }
 
 

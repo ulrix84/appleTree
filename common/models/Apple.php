@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace common\models;
 
 
+use DateTimeZone;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveRecord;
 use yii\db\Expression;
@@ -102,6 +103,16 @@ class Apple extends ActiveRecord
     public function canEat():bool
     {
         return $this->status==AppleStatus::FALLEN->value;
+    }
+
+    public function fall()
+    {
+        $this->status = AppleStatus::FALLEN->value;
+        $date=new \DateTime("now", new DateTimeZone('UTC'));
+        $timezoneName = timezone_name_from_abbr("", 3*3600, 0);
+        $date->setTimezone(new DateTimezone($timezoneName));
+        $this->fallen_at=$date->format('Y-m-d H:i:s');
+        $this->save();
     }
 
 }
